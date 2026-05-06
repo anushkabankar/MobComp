@@ -1,0 +1,36 @@
+package com.example.vehicleapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class DetailActivity extends AppCompatActivity {
+
+    TextView owner, number, date, pollution, voltage;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_detail);
+
+        owner = findViewById(R.id.owner);
+        number = findViewById(R.id.number);
+        date = findViewById(R.id.date);
+        pollution = findViewById(R.id.pollution);
+        voltage = findViewById(R.id.voltage);
+
+        String vehicle = getIntent().getStringExtra("vehicle");
+
+        // Dummy Data
+        owner.setText("Owner Name: Group 59");
+        number.setText("Vehicle Number: AB123CD");
+        date.setText("Date: 15-04-2025");
+        pollution.setText("Pollution: 1383 PPM");
+        voltage.setText("Voltage: 1.11 V");
+    }
+
+    public void goBack(View view) {
+        finish();
+    }
+}

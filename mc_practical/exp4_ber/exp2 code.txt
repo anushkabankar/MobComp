@@ -1,0 +1,49 @@
+clear; clc;
+
+N = 1e6; % number of bits
+
+rng(100); % random seed
+
+%% Transmitter
+ip = rand(1,N) > 0.5;      % generate bits (0/1)
+s = 2*ip - 1;              % BPSK: 0→-1, 1→+1
+
+%% AWGN Noise
+n = (1/sqrt(2))*(randn(1,N) + 1i*randn(1,N));
+
+Eb_N0_dB = -3:10;
+
+for ii = 1:length(Eb_N0_dB)
+    
+    % Convert Eb/N0 from dB
+    EbN0 = 10^(Eb_N0_dB(ii)/10);
+    
+    % Noise scaling
+    y = s + (1/sqrt(EbN0))*n;
+    
+    %% Receiver (Hard Decision)
+    ipHat = real(y) > 0;
+    
+    %% Error calculation
+    nErr(ii) = sum(ip ~= ipHat);
+end
+
+%% BER
+simBer = nErr / N;
+
+%% Theoretical BER
+theoryBer = 0.5 * erfc(sqrt(10.^(Eb_N0_dB/10)));
+
+%% Plot
+figure;
+semilogy(Eb_N0_dB, theoryBer, 'b.-');
+hold on;
+semilogy(Eb_N0_dB, simBer, 'mx-');
+
+grid on;
+axis([-3 10 1e-5 0.5]);
+
+legend('Theoretical', 'Simulation');
+xlabel('Eb/N0 (dB)');
+ylabel('Bit Error Rate');
+title('BER vs Eb/N0 for BPSK over AWGN');

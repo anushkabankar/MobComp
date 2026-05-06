@@ -1,0 +1,51 @@
+clear; clc;
+
+N = 1e6; % number of bits
+rng(100);
+
+%% Transmitter
+ip = rand(1,N) > 0.5;   
+s = 2*ip - 1;            % BPSK
+
+Eb_N0_dB = -3:10;
+
+for ii = 1:length(Eb_N0_dB)
+    
+    EbN0 = 10^(Eb_N0_dB(ii)/10);
+    
+    %% Rayleigh Channel
+    h = (1/sqrt(2))*(randn(1,N) + 1i*randn(1,N));
+    
+    %% AWGN Noise
+    n = (1/sqrt(2))*(randn(1,N) + 1i*randn(1,N));
+    
+    %% Channel effect
+    y = h.*s + (1/sqrt(EbN0))*n;
+    
+    %% Equalization (VERY IMPORTANT)
+    y_eq = y ./ h;
+    
+    %% Receiver
+    ipHat = real(y_eq) > 0;
+    
+    %% Errors
+    nErr(ii) = sum(ip ~= ipHat);
+end
+
+%% BER
+simBer = nErr / N;
+
+%% Theoretical BER (Rayleigh)
+theoryBer = 0.5 * (1 - sqrt(10.^(Eb_N0_dB/10) ./ (1 + 10.^(Eb_N0_dB/10))));
+
+%% Plot
+figure;
+semilogy(Eb_N0_dB, theoryBer, 'b.-');
+hold on;
+semilogy(Eb_N0_dB, simBer, 'rx-');
+
+grid on;
+legend('Theoretical', 'Simulation');
+xlabel('Eb/N0 (dB)');
+ylabel('BER');
+title('BPSK over Rayleigh Fading Channel');
